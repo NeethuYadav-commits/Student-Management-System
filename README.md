@@ -1,59 +1,131 @@
-# StudentManagementApp
+# Student Management System
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+## Project Overview
 
-## Development server
+The **Student Management System** is an Angular-based web application designed to manage student records easily. It provides a simple and user-friendly interface to add, view, search, update, and delete student information.
 
-To start a local development server, run:
+## Technologies Used
+
+- Angular 22
+- TypeScript
+- HTML5
+- CSS3
+- JavaScript
+- Angular Reactive Forms
+
+## Features
+
+- **Dashboard:** Displays the total number of students and available courses.
+- **Add Student:** Register new students with their details.
+- **View Students:** Display all registered students in a table.
+- **Search Students:** Search students by name, email, or course.
+- **Edit Student:** Update existing student information.
+- **Delete Student:** Remove student records with confirmation.
+- **Form Validation:** Validates student name, email, course, and age.
+- **Responsive Design:** Supports desktop and mobile screens.
+- **Empty State:** Displays a message when no matching students are found.
+
+## Student Information
+
+The application manages the following details:
+
+| Field | Description |
+|---|---|
+| ID | Unique student ID |
+| Full Name | Student's full name |
+| Email | Student's email address |
+| Course | Enrolled course |
+| Age | Student's age |
+
+## Available Courses
+
+- Java
+- Angular
+- Python
+
+## Project Structure
+
+```text
+Student-Management-System/
+│
+├── public/
+├── src/
+│   └── app/
+│       ├── components/
+│       │   ├── dashboard/
+│       │   ├── student-form/
+│       │   └── student-list/
+│       ├── models/
+│       │   └── student.ts
+│       ├── services/
+│       │   └── student.service.ts
+│       ├── app-module.ts
+│       ├── app.ts
+│       ├── app.html
+│       └── app.css
+│
+├── angular.json
+├── package.json
+└── README.md
+```
+
+## Installation and Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/NeethuYadav-commits/Student-Management-System.git
+```
+
+### 2. Open the Project Folder
+
+```bash
+cd Student-Management-System
+```
+
+### 3. Install Dependencies
+
+```bash
+npm install
+```
+
+### 4. Start the Development Server
 
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open your browser and visit:
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```text
+http://localhost:4200/
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Build the Project
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+To create a production build, run:
 
 ```bash
 ng build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Data Storage
 
-## Running unit tests
+This project currently uses an in-memory data service to manage student records. Sample student records are loaded when the application starts. Changes are maintained while the application is running, but they reset when the browser page is refreshed.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Future Enhancements
 
-```bash
-ng test
-```
+- Backend integration using Spring Boot.
+- Database connectivity using MySQL or PostgreSQL.
+- Student login and authentication.
+- Permanent data storage.
 
-## Running end-to-end tests
+## Author
 
-For end-to-end (e2e) testing, run:
+**Neethu Yadav**
 
-```bash
-ng e2e
-```
+GitHub: [NeethuYadav-commits](https://github.com/NeethuYadav-commits)
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+---
 
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+*This project was developed as part of an Angular Student Management System practical assignment.*
