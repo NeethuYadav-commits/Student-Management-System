@@ -1,0 +1,158 @@
+<section class="form-wrapper">
+  <div class="form-card" [class.edit-mode-card]="isEditMode">
+    <div class="form-header">
+      <div>
+        <h2>{{ isEditMode ? 'Edit Student' : 'Add New Student' }}</h2>
+        <p class="subtitle">
+          @if (isEditMode) {
+            Update the student details below and click Update Student to save
+            your changes (ID: {{ editingStudentId }}).
+          } @else {
+            Fill in all required details to register a new student.
+          }
+        </p>
+      </div>
+      @if (isEditMode) {
+        <span class="edit-badge">Editing</span>
+      }
+    </div>
+
+    @if (feedbackMessage) {
+      <div
+        class="feedback"
+        [class.feedback-success]="feedbackType === 'success'"
+        [class.feedback-error]="feedbackType === 'error'"
+        role="status"
+      >
+        <span>{{ feedbackMessage }}</span>
+        <button
+          type="button"
+          class="feedback-close"
+          aria-label="Close message"
+          (click)="clearFeedback()"
+        >
+          &times;
+        </button>
+      </div>
+    }
+
+    <form [formGroup]="studentForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="fullName">Full Name <span class="required">*</span></label>
+          <input
+            id="fullName"
+            type="text"
+            class="form-input"
+            [class.input-invalid]="shouldShowError(fullName)"
+            formControlName="fullName"
+            placeholder="e.g. Priya Nair"
+          />
+          @if (shouldShowError(fullName)) {
+            <p class="error-text">
+              @if (fullName?.hasError('required')) {
+                Full Name is required.
+              } @else if (fullName?.hasError('minlength')) {
+                Full Name must be at least 2 characters long.
+              }
+            </p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email <span class="required">*</span></label>
+          <input
+            id="email"
+            type="email"
+            class="form-input"
+            [class.input-invalid]="shouldShowError(email)"
+            formControlName="email"
+            placeholder="e.g. priya@example.com"
+          />
+          @if (shouldShowError(email)) {
+            <p class="error-text">
+              @if (email?.hasError('required')) {
+                Email is required.
+              } @else if (email?.hasError('emailFormat')) {
+                Please enter a valid email address (e.g. name@example.com).
+              }
+            </p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="course">Course <span class="required">*</span></label>
+          <input
+            id="course"
+            type="text"
+            list="course-suggestions"
+            class="form-input"
+            [class.input-invalid]="shouldShowError(course)"
+            formControlName="course"
+            placeholder="e.g. Java, Python, Angular"
+          />
+          <datalist id="course-suggestions">
+            @for (item of suggestedCourses; track item) {
+              <option [value]="item"></option>
+            }
+          </datalist>
+          @if (shouldShowError(course)) {
+            <p class="error-text">Course is required.</p>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="age">Age <span class="required">*</span></label>
+          <input
+            id="age"
+            type="number"
+            min="16"
+            max="100"
+            step="1"
+            class="form-input"
+            [class.input-invalid]="shouldShowError(age)"
+            formControlName="age"
+            placeholder="e.g. 22"
+          />
+          @if (shouldShowError(age)) {
+            <p class="error-text">
+              @if (age?.hasError('required')) {
+                Age is required.
+              } @else if (age?.hasError('positiveNumber')) {
+                Age must be a valid positive number.
+              } @else if (age?.hasError('wholeNumber')) {
+                Age must be a whole number.
+              } @else if (age?.hasError('range')) {
+                Age must be between 16 and 100.
+              }
+            </p>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {{ isEditMode ? 'Update Student' : 'Register Student' }}
+        </button>
+
+        @if (isEditMode) {
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="cancelEdit()"
+          >
+            Cancel Edit
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="resetForm(); clearFeedback()"
+          >
+            Clear Form
+          </button>
+        }
+      </div>
+    </form>
+  </div>
+</section>

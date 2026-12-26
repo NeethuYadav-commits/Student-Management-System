@@ -1,0 +1,117 @@
+<section class="list-wrapper">
+  <div class="list-card">
+    <div class="list-header">
+      <div>
+        <h2>Student Directory</h2>
+        <p class="subtitle">
+          Showing {{ students.length }} of {{ totalStudentCount }} student(s)
+        </p>
+      </div>
+
+      <div class="search-box">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search by name, email, or course..."
+          aria-label="Search students by name, email, or course"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="onSearchChange()"
+        />
+        @if (searchTerm.trim()) {
+          <button
+            type="button"
+            class="btn btn-clear"
+            (click)="clearSearch()"
+          >
+            Clear
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (feedbackMessage) {
+      <div
+        class="feedback"
+        [class.feedback-success]="feedbackType === 'success'"
+        [class.feedback-error]="feedbackType === 'error'"
+        role="status"
+      >
+        <span>{{ feedbackMessage }}</span>
+        <button
+          type="button"
+          class="feedback-close"
+          aria-label="Close message"
+          (click)="clearFeedback()"
+        >
+          &times;
+        </button>
+      </div>
+    }
+
+    @if (students.length > 0) {
+      <div class="table-container">
+        <table class="student-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Course</th>
+              <th>Age</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (student of students; track student.id) {
+              <tr>
+                <td class="id-cell">{{ student.id }}</td>
+                <td class="name-cell">{{ student.fullName }}</td>
+                <td>{{ student.email }}</td>
+                <td>
+                  <span class="course-pill">{{ student.course }}</span>
+                </td>
+                <td>{{ student.age }}</td>
+                <td class="actions-cell">
+                  <div class="action-buttons">
+                    <button
+                      type="button"
+                      class="btn btn-edit"
+                      (click)="onEdit(student)"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-delete"
+                      (click)="onDelete(student)"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        @if (totalStudentCount === 0) {
+          <h3>No Students Available</h3>
+          <p>
+            There are no student records yet. Add a student to get started.
+          </p>
+        } @else {
+          <h3>No Matching Results</h3>
+          <p>
+            No students matched "<strong>{{ searchTerm.trim() }}</strong>". Try
+            a different name, email, or course.
+          </p>
+          <button type="button" class="btn btn-secondary" (click)="clearSearch()">
+            Show All Students
+          </button>
+        }
+      </div>
+    }
+  </div>
+</section>

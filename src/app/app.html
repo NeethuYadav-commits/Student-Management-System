@@ -1,0 +1,9 @@
+<app-dashboard></app-dashboard>
+<app-student-form
+  (studentAdded)="onStudentAdded()"
+  (studentUpdated)="onStudentUpdated()"
+></app-student-form>
+<app-student-list
+  (editStudent)="onEditStudent($event)"
+  (studentsChanged)="onStudentsChanged()"
+></app-student-list>

@@ -1,0 +1,40 @@
+<section class="dashboard">
+  <header class="hero">
+    <p class="eyebrow">Training Institute Portal</p>
+    <h1>Student Management System</h1>
+    <p class="welcome-text">
+      Welcome! Manage your student records easily—register new students, view
+      and search details, update information, and track enrolled courses all in
+      one place.
+    </p>
+  </header>
+
+  <div class="stats-grid">
+    <article class="stat-card stat-students">
+      <div class="stat-label">Total Students</div>
+      <div class="stat-value">{{ totalStudents }}</div>
+      <p class="stat-note">Currently registered in the system</p>
+    </article>
+
+    <article class="stat-card stat-courses">
+      <div class="stat-label">Available Courses</div>
+      <div class="stat-value">{{ availableCourses }}</div>
+      <p class="stat-note">Unique courses with enrolled students</p>
+    </article>
+  </div>
+
+  <section class="courses-panel">
+    <h2>Active Courses</h2>
+    @if (courses.length > 0) {
+      <ul class="course-list">
+        @for (course of courses; track course) {
+          <li class="course-badge">{{ course }}</li>
+        }
+      </ul>
+    } @else {
+      <p class="empty-message">
+        No courses available yet. Add a student to see courses listed here.
+      </p>
+    }
+  </section>
+</section>
