@@ -2,10 +2,13 @@
 
 ## Project Overview
 
-The **Student Management System** is an Angular-based web application designed to manage student records easily. It provides a simple and user-friendly interface to add, view, search, update, and delete student information.
+The **Student Management System** is a full-stack web application developed to manage student records efficiently. It allows users to add, view, search, update, and delete student information through a simple and user-friendly interface.
+
+The application uses Angular for the frontend, Spring Boot for the backend REST API, and PostgreSQL for database management.
 
 ## Technologies Used
 
+### Frontend
 - Angular 22
 - TypeScript
 - HTML5
@@ -13,21 +16,36 @@ The **Student Management System** is an Angular-based web application designed t
 - JavaScript
 - Angular Reactive Forms
 
+### Backend
+- Java
+- Spring Boot
+- Spring Data JPA
+- Maven
+- REST API
+
+### Database
+- PostgreSQL
+
+### Development Tools
+- Visual Studio Code
+- Git and GitHub
+- Postman
+
 ## Features
 
-- **Dashboard:** Displays the total number of students and available courses.
+- **Dashboard:** Displays total students and available courses.
 - **Add Student:** Register new students with their details.
-- **View Students:** Display all registered students in a table.
+- **View Students:** Display all registered student records.
 - **Search Students:** Search students by name, email, or course.
 - **Edit Student:** Update existing student information.
-- **Delete Student:** Remove student records with confirmation.
+- **Delete Student:** Remove student records.
 - **Form Validation:** Validates student name, email, course, and age.
+- **Duplicate Email Validation:** Prevents duplicate email addresses.
+- **Database Integration:** Stores student records in PostgreSQL.
+- **REST API Integration:** Connects Angular frontend with Spring Boot backend.
 - **Responsive Design:** Supports desktop and mobile screens.
-- **Empty State:** Displays a message when no matching students are found.
 
 ## Student Information
-
-The application manages the following details:
 
 | Field | Description |
 |---|---|
@@ -48,6 +66,16 @@ The application manages the following details:
 ```text
 Student-Management-System/
 │
+├── backend/
+│   ├── src/
+│   │   └── main/
+│   │       ├── java/
+│   │       └── resources/
+│   ├── .mvn/
+│   ├── pom.xml
+│   ├── mvnw
+│   └── mvnw.cmd
+│
 ├── public/
 ├── src/
 │   └── app/
@@ -56,13 +84,8 @@ Student-Management-System/
 │       │   ├── student-form/
 │       │   └── student-list/
 │       ├── models/
-│       │   └── student.ts
 │       ├── services/
-│       │   └── student.service.ts
-│       ├── app-module.ts
-│       ├── app.ts
-│       ├── app.html
-│       └── app.css
+│       └── app-module.ts
 │
 ├── angular.json
 ├── package.json
@@ -83,16 +106,46 @@ git clone https://github.com/NeethuYadav-commits/Student-Management-System.git
 cd Student-Management-System
 ```
 
-### 3. Install Dependencies
+### 3. Backend Setup
+
+Navigate to the backend folder:
+
+```bash
+cd backend
+```
+
+Configure your PostgreSQL database credentials in the Spring Boot `application.properties` file.
+
+Start the Spring Boot application:
+
+```bash
+mvnw.cmd spring-boot:run
+```
+
+The backend API runs at:
+
+```text
+http://localhost:8080/
+```
+
+### 4. Frontend Setup
+
+Open another terminal and navigate to the frontend project folder:
+
+```bash
+cd Student-Management-System
+```
+
+Install dependencies:
 
 ```bash
 npm install
 ```
 
-### 4. Start the Development Server
+Start the Angular application:
 
 ```bash
-ng serve
+npm start
 ```
 
 Open your browser and visit:
@@ -101,24 +154,33 @@ Open your browser and visit:
 http://localhost:4200/
 ```
 
-## Build the Project
+## REST API Endpoints
 
-To create a production build, run:
+Base URL:
 
-```bash
-ng build
+```text
+http://localhost:8080/api/students
 ```
 
-## Data Storage
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /api/students | Retrieve all students |
+| POST | /api/students | Add a new student |
+| PUT | /api/students/{id} | Update student details |
+| DELETE | /api/students/{id} | Delete a student |
 
-This project currently uses an in-memory data service to manage student records. Sample student records are loaded when the application starts. Changes are maintained while the application is running, but they reset when the browser page is refreshed.
+## Database
+
+The application uses PostgreSQL to store student records permanently.
+
+Spring Boot communicates with PostgreSQL through Spring Data JPA and provides REST APIs to the Angular frontend.
 
 ## Future Enhancements
 
-- Backend integration using Spring Boot.
-- Database connectivity using MySQL or PostgreSQL.
 - Student login and authentication.
-- Permanent data storage.
+- Role-based access control.
+- Student attendance management.
+- Advanced reporting and analytics.
 
 ## Author
 
@@ -128,4 +190,4 @@ GitHub: [NeethuYadav-commits](https://github.com/NeethuYadav-commits)
 
 ---
 
-*This project was developed as part of an Angular Student Management System practical assignment.*
+*This project was developed as part of a Student Management System practical assignment.*
