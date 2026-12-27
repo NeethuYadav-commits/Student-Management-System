@@ -1,6 +1,14 @@
-import { ChangeDetectorRef, Component, EventEmitter, OnInit, Output } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  OnInit,
+  Output,
+} from '@angular/core';
+
+import { HttpErrorResponse } from '@angular/common/http';
 import { Student } from '../../models/student';
-import { ServiceResult, StudentService } from '../../services/student.service';
+import { StudentService } from '../../services/student.service';
 
 @Component({
   selector: 'app-student-list',
@@ -9,14 +17,18 @@ import { ServiceResult, StudentService } from '../../services/student.service';
   styleUrl: './student-list.css',
 })
 export class StudentList implements OnInit {
+
   @Output() editStudent = new EventEmitter<Student>();
   @Output() studentsChanged = new EventEmitter<void>();
 
   students: Student[] = [];
+  private allStudents: Student[] = [];
+
   totalStudentCount = 0;
   searchTerm = '';
   feedbackMessage = '';
   feedbackType: 'success' | 'error' | '' = '';
+  isLoading = false;
 
   constructor(
     private studentService: StudentService,
@@ -27,37 +39,64 @@ export class StudentList implements OnInit {
     this.loadStudents();
   }
 
-  // Load all students or apply the current search query
+  // Load students from PostgreSQL through Spring Boot
   loadStudents(): void {
-    this.totalStudentCount = this.studentService.getStudents().length;
+    this.isLoading = true;
 
-    if (this.searchTerm.trim()) {
-      this.students = this.studentService.searchStudents(this.searchTerm);
+    this.studentService.getStudents().subscribe({
+      next: (students: Student[]) => {
+        this.allStudents = students;
+        this.totalStudentCount = students.length;
+        this.applySearch();
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: (error: HttpErrorResponse) => {
+        console.error('Failed to load students:', error);
+
+        this.feedbackMessage = 'Unable to load students. Please check the backend connection.';
+        this.feedbackType = 'error';
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  // Search by name, email or course
+  onSearchChange(): void {
+    this.applySearch();
+  }
+
+  private applySearch(): void {
+    const query = this.searchTerm.trim().toLowerCase();
+
+    if (!query) {
+      this.students = [...this.allStudents];
     } else {
-      this.students = this.studentService.getStudents();
+      this.students = this.allStudents.filter(
+        (student) =>
+          student.fullName.toLowerCase().includes(query) ||
+          student.email.toLowerCase().includes(query) ||
+          student.course.toLowerCase().includes(query)
+      );
     }
 
     this.cdr.markForCheck();
   }
 
-  // Called whenever the user types in the search box
-  onSearchChange(): void {
-    this.students = this.studentService.searchStudents(this.searchTerm);
-  }
-
-  // Clear the search input and show all students again
+  // Clear search
   clearSearch(): void {
     this.searchTerm = '';
-    this.loadStudents();
+    this.applySearch();
   }
 
-  // Send the selected student to the parent/form component for editing
+  // Send the selected student to the form
   onEdit(student: Student): void {
     this.clearFeedback();
     this.editStudent.emit({ ...student });
   }
 
-  // Ask for confirmation before deleting the selected student
+  // Delete student from PostgreSQL
   onDelete(student: Student): void {
     const confirmed = window.confirm(
       `Are you sure you want to delete "${student.fullName}"?`
@@ -67,17 +106,32 @@ export class StudentList implements OnInit {
       return;
     }
 
-    const result: ServiceResult = this.studentService.deleteStudent(student.id);
-    this.feedbackMessage = result.message;
-    this.feedbackType = result.success ? 'success' : 'error';
+    this.studentService.deleteStudent(student.id).subscribe({
+      next: () => {
+        this.feedbackMessage =
+          `Student "${student.fullName}" deleted successfully.`;
 
-    if (result.success) {
-      this.loadStudents();
-      this.studentsChanged.emit();
-    }
+        this.feedbackType = 'success';
+
+        this.loadStudents();
+        this.studentsChanged.emit();
+
+        this.cdr.markForCheck();
+      },
+
+      error: (error: HttpErrorResponse) => {
+        console.error('Failed to delete student:', error);
+
+        this.feedbackMessage =
+          error.error?.message || 'Failed to delete student. Please try again.';
+
+        this.feedbackType = 'error';
+        this.cdr.markForCheck();
+      },
+    });
   }
 
-  // Clear the status banner message
+  // Clear feedback messages
   clearFeedback(): void {
     this.feedbackMessage = '';
     this.feedbackType = '';

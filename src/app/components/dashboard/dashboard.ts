@@ -9,6 +9,7 @@ import { StudentService } from '../../services/student.service';
   styleUrl: './dashboard.css',
 })
 export class Dashboard implements OnInit {
+
   totalStudents = 0;
   availableCourses = 0;
   courses: string[] = [];
@@ -23,20 +24,37 @@ export class Dashboard implements OnInit {
   }
 
   loadDashboardSummary(): void {
-    const students: Student[] = this.studentService.getStudents();
-    this.totalStudents = students.length;
+    this.studentService.getStudents().subscribe({
+      next: (students: Student[]) => {
 
-    const uniqueCourses = new Map<string, string>();
-    for (const student of students) {
-      const courseName = student.course.trim();
-      const key = courseName.toLowerCase();
-      if (courseName && !uniqueCourses.has(key)) {
-        uniqueCourses.set(key, courseName);
-      }
-    }
+        this.totalStudents = students.length;
 
-    this.courses = Array.from(uniqueCourses.values());
-    this.availableCourses = this.courses.length;
-    this.cdr.markForCheck();
+        const uniqueCourses = new Map<string, string>();
+
+        for (const student of students) {
+          const courseName = student.course.trim();
+          const key = courseName.toLowerCase();
+
+          if (courseName && !uniqueCourses.has(key)) {
+            uniqueCourses.set(key, courseName);
+          }
+        }
+
+        this.courses = Array.from(uniqueCourses.values());
+        this.availableCourses = this.courses.length;
+
+        this.cdr.markForCheck();
+      },
+
+      error: (error) => {
+        console.error('Failed to load dashboard data:', error);
+
+        this.totalStudents = 0;
+        this.availableCourses = 0;
+        this.courses = [];
+
+        this.cdr.markForCheck();
+      },
+    });
   }
 }

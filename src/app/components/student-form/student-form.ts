@@ -1,3 +1,5 @@
+
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, EventEmitter, Output } from '@angular/core';
 import {
   AbstractControl,
@@ -6,50 +8,74 @@ import {
   ValidationErrors,
   ValidatorFn,
 } from '@angular/forms';
+
 import { Student } from '../../models/student';
-import { ServiceResult, StudentService } from '../../services/student.service';
+import { StudentService } from '../../services/student.service';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function trimmedRequiredValidator(minLength = 1): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     const value = String(control.value ?? '').trim();
+
     if (!value) {
       return { required: true };
     }
+
     if (value.length < minLength) {
       return {
-        minlength: { requiredLength: minLength, actualLength: value.length },
+        minlength: {
+          requiredLength: minLength,
+          actualLength: value.length,
+        },
       };
     }
+
     return null;
   };
 }
 
-function emailFormatValidator(control: AbstractControl): ValidationErrors | null {
+function emailFormatValidator(
+  control: AbstractControl
+): ValidationErrors | null {
   const value = String(control.value ?? '').trim();
+
   if (!value) {
     return { required: true };
   }
+
   return EMAIL_PATTERN.test(value) ? null : { emailFormat: true };
 }
 
 function ageValidator(control: AbstractControl): ValidationErrors | null {
   const rawValue = control.value;
-  if (rawValue === null || rawValue === undefined || String(rawValue).trim() === '') {
+
+  if (
+    rawValue === null ||
+    rawValue === undefined ||
+    String(rawValue).trim() === ''
+  ) {
     return { required: true };
   }
 
   const ageNumber = Number(rawValue);
-  if (Number.isNaN(ageNumber) || !Number.isFinite(ageNumber) || ageNumber <= 0) {
+
+  if (
+    Number.isNaN(ageNumber) ||
+    !Number.isFinite(ageNumber) ||
+    ageNumber <= 0
+  ) {
     return { positiveNumber: true };
   }
+
   if (!Number.isInteger(ageNumber)) {
     return { wholeNumber: true };
   }
+
   if (ageNumber < 16 || ageNumber > 100) {
     return { range: { min: 16, max: 100 } };
   }
+
   return null;
 }
 
@@ -66,8 +92,10 @@ export class StudentForm {
   studentForm: FormGroup;
   editingStudentId: number | null = null;
   submitted = false;
+
   feedbackMessage = '';
   feedbackType: 'success' | 'error' | '' = '';
+  isSaving = false;
 
   suggestedCourses: string[] = [
     'Java',
@@ -109,28 +137,30 @@ export class StudentForm {
     return this.studentForm.get('age');
   }
 
-  // Helper to decide when to show validation error text for a field
   shouldShowError(control: AbstractControl | null): boolean {
-    return Boolean(control && control.invalid && (control.touched || this.submitted));
+    return Boolean(
+      control && control.invalid && (control.touched || this.submitted)
+    );
   }
 
-  // Load an existing student's values into the form and switch to Edit Mode
   startEdit(student: Student): void {
     this.editingStudentId = student.id;
+
     this.studentForm.setValue({
       fullName: student.fullName,
       email: student.email,
       course: student.course,
       age: student.age,
     });
+
     this.studentForm.markAsPristine();
     this.studentForm.markAsUntouched();
     this.submitted = false;
     this.clearFeedback();
+
     this.cdr.markForCheck();
   }
 
-  // Cancel Edit Mode and return cleanly to Add New Student Mode
   cancelEdit(): void {
     this.editingStudentId = null;
     this.resetForm();
@@ -138,30 +168,44 @@ export class StudentForm {
     this.cdr.markForCheck();
   }
 
-  // Exit Edit Mode if the student currently being edited was deleted from the list
+  // Check whether the student being edited still exists in PostgreSQL.
   clearEditIfDeleted(): void {
     if (this.editingStudentId === null) {
       return;
     }
 
-    const stillExists = this.studentService
-      .getStudents()
-      .some((student) => student.id === this.editingStudentId);
+    this.studentService.getStudents().subscribe({
+      next: (students) => {
+        const stillExists = students.some(
+          (student) => student.id === this.editingStudentId
+        );
 
-    if (!stillExists) {
-      this.cancelEdit();
-    }
+        if (!stillExists) {
+          this.cancelEdit();
+        }
+      },
+      error: (error: HttpErrorResponse) => {
+        console.error('Unable to verify student record:', error);
+      },
+    });
   }
 
+  // Add or update a student through the Spring Boot REST API.
   onSubmit(): void {
     this.submitted = true;
     this.clearFeedback();
 
+    if (this.isSaving) {
+      return;
+    }
+
     if (this.studentForm.invalid) {
       this.studentForm.markAllAsTouched();
+
       this.feedbackMessage = this.isEditMode
         ? 'Please fix the highlighted errors before updating.'
         : 'Please fix the highlighted errors before registering.';
+
       this.feedbackType = 'error';
       this.cdr.markForCheck();
       return;
@@ -174,32 +218,73 @@ export class StudentForm {
       age: Number(this.age?.value),
     };
 
+    this.isSaving = true;
+
     if (this.editingStudentId !== null) {
-      const result: ServiceResult = this.studentService.updateStudent({
+      const updatedStudent: Student = {
         id: this.editingStudentId,
         ...studentData,
+      };
+
+      this.studentService.updateStudent(updatedStudent).subscribe({
+        next: (savedStudent) => {
+          this.feedbackMessage =
+            `Student "${savedStudent.fullName}" updated successfully.`;
+
+          this.feedbackType = 'success';
+          this.editingStudentId = null;
+          this.resetForm();
+          this.studentUpdated.emit();
+
+          this.isSaving = false;
+          this.cdr.markForCheck();
+        },
+
+        error: (error: HttpErrorResponse) => {
+          this.handleApiError(
+            error,
+            'Failed to update student. Please try again.'
+          );
+        },
       });
-
-      this.feedbackMessage = result.message;
-      this.feedbackType = result.success ? 'success' : 'error';
-
-      if (result.success) {
-        this.editingStudentId = null;
-        this.resetForm();
-        this.studentUpdated.emit();
-      }
     } else {
-      const result: ServiceResult = this.studentService.addStudent(studentData);
+      this.studentService.addStudent(studentData).subscribe({
+        next: (savedStudent) => {
+          this.feedbackMessage =
+            `Student "${savedStudent.fullName}" added successfully.`;
 
-      this.feedbackMessage = result.message;
-      this.feedbackType = result.success ? 'success' : 'error';
+          this.feedbackType = 'success';
+          this.resetForm();
+          this.studentAdded.emit();
 
-      if (result.success) {
-        this.resetForm();
-        this.studentAdded.emit();
-      }
+          this.isSaving = false;
+          this.cdr.markForCheck();
+        },
+
+        error: (error: HttpErrorResponse) => {
+          this.handleApiError(
+            error,
+            'Failed to register student. Please try again.'
+          );
+        },
+      });
     }
+  }
 
+  private handleApiError(
+    error: HttpErrorResponse,
+    fallbackMessage: string
+  ): void {
+    console.error('Student API error:', error);
+
+    this.feedbackMessage =
+      error.error?.message ||
+      (error.status === 0
+        ? 'Cannot connect to the server. Check whether Spring Boot is running.'
+        : fallbackMessage);
+
+    this.feedbackType = 'error';
+    this.isSaving = false;
     this.cdr.markForCheck();
   }
 
@@ -210,6 +295,7 @@ export class StudentForm {
       course: '',
       age: '',
     });
+
     this.studentForm.markAsPristine();
     this.studentForm.markAsUntouched();
     this.submitted = false;
